@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Software Research Lab — 软件系统拆解与技术研究案例库</title>
+  <meta name="description" content="Software Research Lab：从开源项目分析到系统理解、运行验证与技术研究的持续更新文档库。">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="index.html" aria-label="Software Research Lab 首页">
+        <span class="wordmark__mark">SRL</span>
+        <span class="wordmark__name">Software Research Lab</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="index.html" aria-current="page">首页</a>
+        <a href="cases/index.html">案例库</a>
+        <a href="cases/template.html">案例模板</a>
+        <a href="https://github.com/Alicecee/software-system-deconstruction">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Software System Deconstruction · 技术研究档案</p>
+        <h1>Software Research Lab</h1>
+        <p class="hero__zh">软件系统拆解与技术研究案例库</p>
+        <p class="hero__lead">
+          从开源项目分析到系统理解、运行验证与技术研究。这里记录的是一份份可以追溯代码与实验证据的技术档案，
+          而不是一次性的演示结论。
+        </p>
+
+        <dl class="hero__meta">
+          <div>
+            <dt>Repository Mapping</dt>
+            <dd>仓库结构、版本、依赖与模块边界</dd>
+          </div>
+          <div>
+            <dt>Runtime Validation</dt>
+            <dd>在本机真实运行，留下日志、数据与图表</dd>
+          </div>
+          <div>
+            <dt>Research Insights</dt>
+            <dd>读懂了什么、边界在哪里、下一步做什么</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="structure">
+      <div class="wrap section__grid">
+        <p class="section__label"><strong>01</strong>Case Structure<br>统一分析框架</p>
+        <div>
+          <h2>每个案例回答的六个问题</h2>
+          <p class="section__intro">
+            首版网站固定使用以下六段结构。它不是最终的博士研究框架，而是每拆解一个软件项目时都要交代清楚的六个维度。
+          </p>
+
+          <ol class="dimensions">
+            <li>
+              <span class="num">01</span>
+              <h3 class="title">项目总览<span>Project Overview</span></h3>
+              <p class="desc">项目解决什么问题、来自哪里、当前版本与许可证、技术栈与进入方式。</p>
+            </li>
+            <li>
+              <span class="num">02</span>
+              <h3 class="title">系统架构<span>System Architecture</span></h3>
+              <p class="desc">仓库与模块如何组织，核心对象、数据流与外部依赖之间的边界。</p>
+            </li>
+            <li>
+              <span class="num">03</span>
+              <h3 class="title">核心模块<span>Module Analysis</span></h3>
+              <p class="desc">逐模块说明职责、关键文件、调用入口，以及对应的代码位置。</p>
+            </li>
+            <li>
+              <span class="num">04</span>
+              <h3 class="title">运行验证<span>Runtime Validation</span></h3>
+              <p class="desc">在什么环境、用什么命令运行，输出是什么，失败与异常同样如实记录。</p>
+            </li>
+            <li>
+              <span class="num">05</span>
+              <h3 class="title">技术文档<span>Documentation</span></h3>
+              <p class="desc">面向复现与二次使用的说明、术语与操作路径，保持可查阅、可更新。</p>
+            </li>
+            <li>
+              <span class="num">06</span>
+              <h3 class="title">技术思考<span>Research Insights</span></h3>
+              <p class="desc">能力边界、工程取舍、与自身研究的关联，以及还需要补做的验证。</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="method">
+      <div class="wrap section__grid">
+        <p class="section__label"><strong>02</strong>Working Method<br>工作方式</p>
+        <div>
+          <h2>从读代码到形成结论</h2>
+          <p class="section__intro">
+            每一份案例都按同一条路径推进。结论必须能回到代码与运行证据，而不是停留在对仓库的文字概括。
+          </p>
+
+          <ol class="method">
+            <li>
+              <span class="step">STEP 01</span>
+              <h3>选定项目与版本</h3>
+              <p>记录上游仓库、发布标签或提交、许可证，明确本次拆解的对象与范围。</p>
+            </li>
+            <li>
+              <span class="step">STEP 02</span>
+              <h3>建立仓库与架构映射</h3>
+              <p>从目录结构、构建系统与入口文件出发，画出模块边界和主要数据流。</p>
+            </li>
+            <li>
+              <span class="step">STEP 03</span>
+              <h3>精读核心模块</h3>
+              <p>沿调用链逐层阅读，记录关键函数、数据结构和配置，标注代码路径。</p>
+            </li>
+            <li>
+              <span class="step">STEP 04</span>
+              <h3>运行与验证</h3>
+              <p>在本机完成安装、示例、测试或复现实验，保存命令、退出码、日志与输出。</p>
+            </li>
+            <li>
+              <span class="step">STEP 05</span>
+              <h3>写作并提交案例</h3>
+              <p>按六段结构成文，附上证据与参考链接，提交到仓库后由 GitHub Pages 自动更新。</p>
+            </li>
+            <li>
+              <span class="step">STEP 06</span>
+              <h3>复核与迭代</h3>
+              <p>当源码版本或运行环境变化时更新结论，并在页面元信息中注明修订日期。</p>
+            </li>
+          </ol>
+
+          <p class="note">
+            <strong>证据优先。</strong>没有实际运行过的部分不写成“已验证”；未能复现或受环境限制的结果，在「运行验证」一节中明确标注条件与边界。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="wrap section__grid">
+        <p class="section__label"><strong>03</strong>Why a Site<br>为什么用文档网站</p>
+        <div>
+          <h2>持续积累，而不是重复制作</h2>
+          <p class="section__intro">
+            技术拆解的价值在于可追溯与可累积。把结果放进版本管理的站点，比把结论压缩进一份份汇报材料更接近研究工作的实际形态。
+          </p>
+
+          <table class="compare">
+            <caption>汇报型演示 vs. 研究档案</caption>
+            <thead>
+              <tr>
+                <th scope="col">维度</th>
+                <th scope="col">PPT 汇报</th>
+                <th scope="col">GitHub Pages</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">更新方式</th>
+                <td class="is-muted">每次重新制作</td>
+                <td class="is-accent">持续维护、增量更新</td>
+              </tr>
+              <tr>
+                <th scope="row">内容重心</th>
+                <td class="is-muted">以演示为主</td>
+                <td class="is-accent">以技术文档为主</td>
+              </tr>
+              <tr>
+                <th scope="row">案例扩展</th>
+                <td class="is-muted">内容相对固定</td>
+                <td class="is-accent">每拆解一个项目增加一个独立案例</td>
+              </tr>
+              <tr>
+                <th scope="row">结论形态</th>
+                <td class="is-muted">展示结论</td>
+                <td class="is-accent">可追溯代码、证据与验证过程</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cases">
+      <div class="wrap section__grid">
+        <p class="section__label"><strong>04</strong>Case Archive<br>案例档案</p>
+        <div>
+          <h2>从 CASE 000 开始</h2>
+          <p class="section__intro">
+            案例按编号累积。目前提供一份空白案例模板，后续每完成一个软件系统拆解，就新增一个独立页面并在案例库登记。
+          </p>
+
+          <ul class="case-list">
+            <li class="case-item">
+              <span class="code">CASE 000</span>
+              <div>
+                <h3><a href="cases/template.html">空白案例模板</a></h3>
+                <p class="summary">六段式案例写作框架：从项目总览到证据与参考，供每个新案例复制后填写。</p>
+              </div>
+              <span class="status status--live">模板 · 可用</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </li>
+          </ul>
+
+          <p class="note">
+            <strong>下一阶段目标：</strong>每完成一次软件系统拆解，就形成一份有代码依据、有运行证据、有技术结论的在线研究档案。案例总览见 <a href="cases/index.html">案例库</a>。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Software Research Lab · 软件系统拆解与技术研究案例库</p>
+      <p>
+        源码与文档托管于
+        <a href="https://github.com/Alicecee/software-system-deconstruction">GitHub</a>
+        · 最近更新 2026-12-27
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
