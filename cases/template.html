@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CASE 000 空白案例模板 — Software Research Lab</title>
+  <meta name="description" content="软件系统拆解案例的六段式空白模板：项目总览、系统架构、核心模块、运行验证、技术文档、技术思考与证据。">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="../index.html" aria-label="Software Research Lab 首页">
+        <span class="wordmark__mark">SRL</span>
+        <span class="wordmark__name">Software Research Lab</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="index.html">案例库</a>
+        <a href="template.html" aria-current="page">案例模板</a>
+        <a href="https://github.com/Alicecee/software-system-deconstruction">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <p class="breadcrumb">
+          <a href="../index.html">首页</a><span>/</span><a href="index.html">案例库</a><span>/</span>CASE 000
+        </p>
+        <p class="eyebrow">CASE 000 · Template</p>
+        <h1>案例标题：项目名称与拆解主题</h1>
+        <p class="page-head__lead">
+          这是每一个新案例的起点。复制本页为 <code>cases/case-001-xxx.html</code> 后，按节替换全部占位内容，并删除本段说明。
+        </p>
+      </div>
+    </section>
+
+    <article class="article wrap">
+      <p class="template-note">
+        <strong>模板使用说明：</strong>灰色占位块提示该节应回答的问题与建议格式，正式发布前应全部替换为实际内容。没有做过的验证不要写成已完成；无法复现的结果请写明环境、命令与失败原因。
+      </p>
+
+      <dl class="article__meta">
+        <dt>案例编号</dt>
+        <dd>CASE 000（复制后改为 CASE 001、CASE 002…）</dd>
+        <dt>项目名称</dt>
+        <dd>上游项目全称 / 仓库名</dd>
+        <dt>版本 / 提交</dt>
+        <dd>release tag 或 commit SHA</dd>
+        <dt>上游仓库</dt>
+        <dd><a href="https://github.com/">https://github.com/owner/repo</a></dd>
+        <dt>许可证</dt>
+        <dd>MIT / Apache-2.0 / GPL-3.0 / …</dd>
+        <dt>拆解日期</dt>
+        <dd>YYYY-MM-DD（修订时更新）</dd>
+        <dt>状态</dt>
+        <dd>草稿 / 已发布 / 待复核</dd>
+      </dl>
+
+      <section class="article-section" id="overview">
+        <p class="article-section__num">01</p>
+        <h2>项目总览</h2>
+        <p class="article-section__en">Project Overview</p>
+        <p>用三到五句话说明：这个软件是什么、为谁解决什么问题、在整个领域中处于什么位置。</p>
+        <ul>
+          <li><strong>开发者 / 机构：</strong>作者、所属单位或社区。</li>
+          <li><strong>版本与许可：</strong>本次分析的版本、发布日期与许可证类型。</li>
+          <li><strong>技术栈：</strong>语言、运行时、构建系统、主要依赖。</li>
+          <li><strong>安装与入口：</strong>官方 README 给出的安装方式与启动入口。</li>
+        </ul>
+        <p class="placeholder">
+          占位：写清楚“为什么选这个项目”。它与当前研究课题或工程实践的关系是什么？本次拆解覆盖哪些部分，不覆盖哪些部分？
+        </p>
+      </section>
+
+      <section class="article-section" id="architecture">
+        <p class="article-section__num">02</p>
+        <h2>系统架构</h2>
+        <p class="article-section__en">Architecture Mapping</p>
+        <p>给出仓库顶层目录与模块职责的对应关系，再说明模块之间的依赖方向与运行时的主要数据流。</p>
+        <pre><code>repo-root/
+├── src/            核心源码
+├── tests/          测试与契约
+├── configs/        默认配置与示例
+├── docs/           上游文档
+└── scripts/        构建、运行与发布脚本</code></pre>
+        <ul>
+          <li><strong>模块边界：</strong>哪些目录是核心实现，哪些是绑定、工具或示例。</li>
+          <li><strong>数据流：</strong>输入从哪里进入，经过哪些处理阶段，输出写到哪里。</li>
+          <li><strong>外部依赖：</strong>需要的外部服务、数据文件或系统库。</li>
+        </ul>
+        <p class="placeholder">
+          占位：建议附一张架构图（放在 <code>assets/</code> 下并在页面中引用），或用一个表格列出“模块 / 职责 / 关键文件”。
+        </p>
+      </section>
+
+      <section class="article-section" id="modules">
+        <p class="article-section__num">03</p>
+        <h2>核心模块</h2>
+        <p class="article-section__en">Module Analysis</p>
+        <p>沿调用链逐模块说明实现。每个模块建议包含：职责、关键文件与行号、核心类或函数、与其他模块的接口。</p>
+        <ol>
+          <li><strong>入口层：</strong>命令行、界面或 API 的入口文件与参数解析。</li>
+          <li><strong>核心逻辑：</strong>主要算法、模型或状态机所在的文件。</li>
+          <li><strong>数据与配置：</strong>数据模型、序列化格式、默认配置与校验规则。</li>
+          <li><strong>扩展点：</strong>插件机制、适配器或二次开发接口。</li>
+        </ol>
+        <p class="placeholder">
+          占位：每条结论后尽量标注代码位置，例如 <code>path/to/file.py:120-168</code>，方便读者核对。
+        </p>
+      </section>
+
+      <section class="article-section" id="validation">
+        <p class="article-section__num">04</p>
+        <h2>运行验证</h2>
+        <p class="article-section__en">Runtime Validation</p>
+        <p>记录本机实际做过的验证，而不是转述官方说明。建议采用统一的“步骤—命令—输出—证据”格式：</p>
+        <pre><code>环境：操作系统 / Python 或 Node 版本 / 关键包版本
+命令：实际执行的完整命令
+退出码：0 或非零
+输出：关键数值或结果摘要
+证据：日志、CSV、截图等存放位置</code></pre>
+        <ul>
+          <li><strong>官方示例：</strong>是否按 README 跑通，实际输出是什么。</li>
+          <li><strong>测试套件：</strong>通过 / 失败数量；失败项是环境问题还是上游缺陷。</li>
+          <li><strong>自定义实验：</strong>额外做过的复现、压力或边界测试。</li>
+          <li><strong>失败记录：</strong>无法运行或结果异常的步骤，如实说明原因与影响范围。</li>
+        </ul>
+        <p class="placeholder">
+          占位：只写亲自运行过的内容。若某一步受硬件、网络或授权限制未能完成，请直接写明“未验证”及原因。
+        </p>
+      </section>
+
+      <section class="article-section" id="assessment">
+        <p class="article-section__num">05</p>
+        <h2>技术文档与评估</h2>
+        <p class="article-section__en">Documentation &amp; Technical Assessment</p>
+        <p>面向复现与后续使用，整理最容易踩坑的操作路径；同时给出你对这个系统的判断，而不是空泛的评价。</p>
+        <ul>
+          <li><strong>复现路径：</strong>从零到跑通的最短步骤，以及常见报错的解决办法。</li>
+          <li><strong>能力边界：</strong>哪些场景已经验证可用，哪些场景没有证据支持。</li>
+          <li><strong>工程取舍：</strong>架构或实现上的优点、限制与隐含假设。</li>
+          <li><strong>研究关联：</strong>能借鉴什么、不能直接继承什么、可进一步验证的问题。</li>
+        </ul>
+        <p class="placeholder">
+          占位：区分“事实（代码/运行证据）”“判断（你的分析）”与“计划（后续工作）”，避免把推测写成结论。
+        </p>
+      </section>
+
+      <section class="article-section" id="evidence">
+        <p class="article-section__num">06</p>
+        <h2>证据与参考资料</h2>
+        <p class="article-section__en">Evidence &amp; References</p>
+        <ul>
+          <li><strong>上游仓库：</strong>仓库地址、release 页面、许可证原文。</li>
+          <li><strong>论文与文档：</strong>论文 DOI、官方文档链接、随仓库发布的说明。</li>
+          <li><strong>本地证据：</strong>运行日志、结果文件与截图的位置（可放在仓库内并链接）。</li>
+          <li><strong>修订记录：</strong>YYYY-MM-DD 首次发布；YYYY-MM-DD 更新了哪些结论。</li>
+        </ul>
+        <p class="placeholder">
+          占位：所有引用尽量给出一手来源。公开页面前请检查是否包含内部路径、账号信息、未公开数据或受版权保护的全文内容。
+        </p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Software Research Lab · 软件系统拆解与技术研究案例库</p>
+      <p>
+        源码与文档托管于
+        <a href="https://github.com/Alicecee/software-system-deconstruction">GitHub</a>
+        · 最近更新 2026-12-27
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
