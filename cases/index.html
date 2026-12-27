@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>案例库 — Software Research Lab</title>
+  <meta name="description" content="软件系统拆解案例索引：按编号持续累积的软件系统技术研究档案。">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="../index.html" aria-label="Software Research Lab 首页">
+        <span class="wordmark__mark">SRL</span>
+        <span class="wordmark__name">Software Research Lab</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="index.html" aria-current="page">案例库</a>
+        <a href="template.html">案例模板</a>
+        <a href="https://github.com/Alicecee/software-system-deconstruction">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="../index.html">首页</a><span>/</span>案例库</p>
+        <p class="eyebrow">Case Archive · 案例档案</p>
+        <h1>软件系统拆解案例</h1>
+        <p class="page-head__lead">
+          每个案例对应一个独立页面，按编号累积。已完成运行验证的案例标注为「已发布」；模板与规划中的条目会明确区分，不提前写成结论。
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--flush">
+      <div class="wrap">
+        <ul class="case-list">
+          <li class="case-item">
+            <span class="code">CASE 000</span>
+            <div>
+              <h2><a href="template.html">空白案例模板</a></h2>
+              <p class="summary">
+                六段式写作框架：Project Overview、Architecture Mapping、Module Analysis、Runtime Validation、Technical Assessment、Evidence &amp; References。
+              </p>
+            </div>
+            <span class="status status--live">模板 · 可用</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </li>
+
+          <li class="case-item case-item--planned">
+            <span class="code">CASE 001</span>
+            <div>
+              <h3>OSP 协同仿真平台拆解</h3>
+              <p class="summary">规划中的首个完整案例：围绕 libcosim / cosim-cli / 演示案例的架构、运行验证与技术分析。</p>
+            </div>
+            <span class="status">规划中</span>
+            <span class="arrow" aria-hidden="true">—</span>
+          </li>
+
+          <li class="case-item case-item--planned">
+            <span class="code">CASE 002</span>
+            <div>
+              <h3>ROS 2 软件系统拆解</h3>
+              <p class="summary">规划中的候选方向，具体拆解对象与范围待确定。</p>
+            </div>
+            <span class="status">规划中</span>
+            <span class="arrow" aria-hidden="true">—</span>
+          </li>
+
+          <li class="case-item case-item--planned">
+            <span class="code">—</span>
+            <div>
+              <h3>后续案例</h3>
+              <p class="summary">每完成一次新的软件系统拆解，在此追加一行并新建对应页面；编号连续递增。</p>
+            </div>
+            <span class="status">待补充</span>
+            <span class="arrow" aria-hidden="true">—</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap section__grid">
+        <p class="section__label"><strong>Index</strong>归档规则</p>
+        <div>
+          <h2>如何新增一个案例</h2>
+          <ol class="method">
+            <li>
+              <span class="step">01</span>
+              <h3>复制模板</h3>
+              <p>将 <code>cases/template.html</code> 复制为 <code>cases/case-001-osp.html</code> 这类固定文件名。</p>
+            </li>
+            <li>
+              <span class="step">02</span>
+              <h3>填写六段内容</h3>
+              <p>逐节替换占位文字，补上代码路径、版本、运行命令与真实输出；未验证部分明确标注。</p>
+            </li>
+            <li>
+              <span class="step">03</span>
+              <h3>更新本页索引</h3>
+              <p>在本页案例列表中添加条目，把「规划中」改为「已发布」，并链接到新页面。</p>
+            </li>
+            <li>
+              <span class="step">04</span>
+              <h3>Commit 并等待部署</h3>
+              <p>提交到 <code>main</code> 分支，GitHub Pages 会自动重新发布，无需构建步骤。</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Software Research Lab · 软件系统拆解与技术研究案例库</p>
+      <p>
+        源码与文档托管于
+        <a href="https://github.com/Alicecee/software-system-deconstruction">GitHub</a>
+        · 最近更新 2026-12-27
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
