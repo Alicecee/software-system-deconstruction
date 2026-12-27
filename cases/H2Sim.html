@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H2Sim v1.0.1 源码结构、子系统与运行机制</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d0d7de; --soft:#f6f8fa;
+    --accent:#0b5cad; --accent-soft:#e8f1fb; --code-bg:#f3f5f7;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans SC","Source Han Sans SC","Microsoft YaHei","PingFang SC",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.75}
+  .layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;max-width:1500px;margin:0 auto}
+  aside.toc{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 16px 40px 22px;border-right:1px solid var(--line);background:var(--soft);font-size:13px}
+  aside.toc .brand{font-weight:700;font-size:14px;color:var(--accent);letter-spacing:.02em;margin-bottom:10px}
+  aside.toc a{display:block;color:var(--fg);text-decoration:none;padding:2px 6px;border-radius:4px;line-height:1.5}
+  aside.toc a:hover{background:var(--accent-soft);color:var(--accent)}
+  aside.toc a.lv2{padding-left:14px;color:var(--muted)}
+  aside.toc a.lv3{padding-left:26px;color:var(--muted);font-size:12.5px}
+  main{padding:34px 46px 90px 46px;min-width:0}
+  h1{font-size:27px;line-height:1.35;margin:6px 0 20px;padding-bottom:12px;border-bottom:2px solid var(--fg)}
+  h2{font-size:21px;margin:44px 0 14px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  h3{font-size:17px;margin:28px 0 10px}
+  h4{font-size:15px;margin:20px 0 8px}
+  p{margin:9px 0}
+  a{color:var(--accent)}
+  code{font-family:"Cascadia Mono","JetBrains Mono",Consolas,"SFMono-Regular",Menlo,monospace;font-size:12.8px;background:var(--code-bg);padding:1px 5px;border-radius:4px;word-break:break-word}
+  pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;line-height:1.55}
+  pre code{background:transparent;padding:0;font-size:12.5px}
+  table{border-collapse:collapse;width:100%;margin:12px 0 16px;font-size:13.6px;display:table}
+  th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+  th{background:var(--soft);font-weight:600;white-space:nowrap}
+  tr:nth-child(even) td{background:#fbfcfd}
+  blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
+  blockquote p{margin:4px 0}
+  hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+  .table-wrap{overflow-x:auto}
+  .mermaid{background:#fcfdfe;border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0;overflow-x:auto;text-align:center}
+  .mermaid svg{max-width:100%;height:auto}
+  .mermaid-error{border-color:#c62828;background:#fff5f5}
+  .mermaid-error::before{content:"Mermaid 渲染失败";display:block;color:#c62828;font-weight:600;text-align:left;margin-bottom:6px}
+  .doc-meta{color:var(--muted);font-size:13px;margin-bottom:6px}
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    aside.toc{position:relative;height:auto;max-height:46vh;border-right:0;border-bottom:1px solid var(--line)}
+    main{padding:22px 18px 60px}
+    table{display:block;overflow-x:auto;white-space:normal}
+  }
+  @media print{
+    aside.toc{display:none}
+    .layout{display:block}
+    main{padding:0}
+    .mermaid{break-inside:avoid}
+    table{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="toc" id="toc"><div class="brand">H2Sim v1.0.1 · 源码结构与运行机制</div></aside>
+  <main id="content"><p>正在加载文档与 Mermaid 渲染器…</p></main>
+</div>
+<script type="text/plain" id="markdown-source"># H2Sim v1.0.1 源码结构、子系统与运行机制
+
+| 项 | 内容 |
+| --- | --- |
+| 分析对象 | `github.com/manlit/h2sim`，tag `v1.0.1`（包名 `h2sim-v2`） |
+| 源码位置 | `D:\zhy\dev-tools\src\H2Sim-v1.0.1` |
+| 核对材料 | `D:\zhy\dev-tools\verify-results\h2sim\{run_1221,run_1224}` 实跑日志与结果产物 |
+| 代码规模 | 顶层 75 个 `.py` 约 14,458 行（另有 `ui/` 子包 18 个 `.py` 约 1,865 行）；前端 22 个 JS 约 4,706 行；`tests/` 103 个文件、600 个测试；`configs/` 18 类、134 个 JSON |
+| 运行依赖 | Python ≥ 3.11（Windows 需 `tzdata`），运行期无其他第三方库；Node 20+ 仅用于前端测试 |
+
+> 标注约定：`文件:行号` 为 v1.0.1 源码位置，均相对源码根。
+
+---
+
+## 1. 项目源码结构与部署说明
+
+### 1.1 源码结构
+
+```text
+H2Sim-v1.0.1/
+├─ src/h2sim_v2/                     仿真内核 + 编排 + 证据门 + HIL + UI 后端
+│  ├─ contracts.py clock.py balance.py kpis.py protocols.py
+│  ├─ components.py pem_source.py hydrogen_tank.py battery_ecm.py supercapacitor.py converters.py
+│  ├─ control.py hybrid_control.py equivalent_cost_ems.py ems_registry.py forecasting.py
+│  ├─ system.py runner.py hybrid_topology.py topology_configuration.py
+│  ├─ scenarios.py campaigns.py experiments.py scientific_campaigns.py decision.py stress.py
+│  ├─ resources.py calibration.py study_protocol.py holdout_*.py sizing_suite.py *_reporting.py
+│  ├─ profile_pipeline.py measurements.py characterization.py identification.py
+│  ├─ hil.py hil_virtual.py hil_udp.py hil_can.py hil_cli.py can_*.py realtime.py
+│  ├─ cli.py ui_server.py ui_api.py ui_jobs.py
+│  ├─ ui/{api,application,domain,ports,adapters}/    六边形分层
+│  └─ web_ui/                        ui/ 的打包副本（运行时优先服务仓库根 ui/）
+├─ ui/                               前端：index.html · app.js · modules/{api,router,state,units,components,views}
+├─ configs/                          18 类 134 个 JSON（components topologies ems experiments scenarios campaigns …）
+├─ tests/                            103 个测试文件
+├─ scripts/                          reproduce_example.py · audit_release.py · audit / SocketCAN 脚本
+├─ reproducibility/expected_metrics.json
+├─ docs/ examples/ data/ provenance/ field/
+├─ pyproject.toml package.json
+```
+
+**两类内核**：`HybridSystem`（`system.py:78`，1 源 + 1 储 + 1 荷）与 `MultiStorageHybridSystem`（`hybrid_topology.py:74`，1 PEM 源 + N 个命名存储支路）。二者不共享基类，共用 `contracts.py`、`balance.py` 与同一套协议约定。
+
+### 1.2 启动入口
+
+| 入口 | 声明 / 位置 | 实现 | 用途 |
+| --- | --- | --- | --- |
+| `h2sim` | `pyproject.toml:38` | `cli.py:85` | 14 个子命令：`run`、`campaign`、`hybrid-experiment`、`hybrid-campaign`、`*-readiness`、`*-report` 等 |
+| `h2sim-ui` | `pyproject.toml:40` | `ui_server.py:190` | 本地 HTTP 服务，默认 `127.0.0.1:8765` |
+| `h2sim-hil` | `pyproject.toml:39` | `hil_cli.py:154` | 环回 UDP 回放发送、输出捕获等 HIL 子进程 |
+| `python -m h2sim_v2.cli` / `-m h2sim_v2.ui_server` | 模块入口 | 同上 | 未安装控制台脚本时的等价入口 |
+| 浏览器 `ui/index.html` | `ui/app.js:1` | 原生 ES Modules | SPA，hash 路由决定首屏视图 |
+
+### 1.3 部署拓扑
+
+```mermaid
+flowchart LR
+  subgraph CLIENT["交互端"]
+    BROWSER["浏览器 SPA<br/>ui/ 原生 ES Modules"]
+    TERM["终端<br/>h2sim · h2sim-hil"]
+  end
+  subgraph PROC["本地进程"]
+    WEB["h2sim-ui<br/>ThreadingHTTPServer 127.0.0.1:8765"]
+    SVC["LocalExperimentService<br/>UIApplicationService · 端口/适配器"]
+    JOBS["CampaignJobManager<br/>单 worker 线程池"]
+    CLI["h2sim CLI<br/>14 个子命令"]
+    KERNEL["仿真内核 h2sim_v2<br/>模型 · EMS · 编排 · 证据门"]
+    HIL["HIL 适配<br/>虚拟端口 · 环回 UDP · 被动 CAN"]
+  end
+  subgraph STORE["文件系统"]
+    CFG[("configs/ 134 JSON")]
+    TMP[("tmp/<br/>ui-jobs · drafts · results · imports · scientific-reports")]
+    OUT[("--output / --output-directory")]
+  end
+  BROWSER -->|"HTTP /api/v1 + 静态资源"| WEB
+  WEB --> SVC
+  SVC --> JOBS
+  SVC --> KERNEL
+  JOBS --> KERNEL
+  TERM --> CLI
+  CLI --> KERNEL
+  TERM --> HIL
+  HIL --> KERNEL
+  CFG --> KERNEL
+  KERNEL --> TMP
+  KERNEL --> OUT
+  JOBS --> TMP
+```
+
+### 1.4 运行与配置位置
+
+```bash
+pip install -e ".[dev]"                      # Python >= 3.11
+h2sim run configs/scenarios/generic_hybrid_constant_load_v0.json
+h2sim campaign configs/campaigns/generic_ems_comparison_v0.json --summary-csv out.csv
+h2sim hybrid-experiment configs/experiments/generic_hybrid_experiment_v0.json --output out.json
+h2sim-ui --repository-root . --port 8765     # 仅回环地址；仓库根须含 configs/experiments/
+npm test                                     # Node 20+，前端 9 项测试
+```
+
+| 位置 | 内容 | 写入方 |
+| --- | --- | --- |
+| `configs/**/*.json` | 所有声明式配置；根字段 `schema_version="1.0.0"`；引用路径必须为相对路径 | 人工维护 |
+| `tmp/ui-jobs/<job_id>/` | `events.jsonl`（任务状态逐行追加）+ `result.json` | `ui_jobs.py:48-101` |
+| `tmp/drafts/draft_xxx/` | 草稿生成的 `pem.json`、`battery.json`、`supercapacitor.json`、`experiment.json`、`result.json` | `ui_api.py:740+` |
+| `tmp/results/` | 实验结果只读缓存 `{experiment_id}_result.json` | `ui_api.py:158-163` |
+| `tmp/imports/raw/`、`tmp/scientific-reports/` | 上传的原始 CSV（SHA-256 内容寻址）、科学报告 | `ui_server.py:120-135` |
+| 用户 `--output` | 科学类命令仅追加：文件已存在即 `FileExistsError`（`cli.py:88-90`） | `experiments.py:340-349` 等 |
+
+---
+
+## 2. 子系统划分及功能表
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000, "htmlLabels": true}}}%%
+flowchart TB
+  L5["<b>接口与应用层</b><br/>Web 工作台：ui_server · ui_api · ui_jobs · ui/**　｜　证据门与报告：resources · calibration · study_protocol · holdout · sizing<br/>测量与标定：profile_pipeline · characterization · identification　｜　HIL：hil* · can_* · realtime"]
+  L4["<b>编排与分析层</b><br/>场景 scenarios.py　｜　混合实验 experiments.py · stress.py　｜　批量实验与决策 campaigns.py · scientific_campaigns.py · decision.py"]
+  L3["<b>控制与预测层</b><br/>单存储 EMS control.py　｜　多存储 EMS hybrid_control.py · equivalent_cost_ems.py · ems_registry.py<br/>预测 · 剖面 · 回放 forecasting.py · profiles.py · replay.py"]
+  L2["<b>物理模型层</b><br/>PEM 源 + 氢罐　｜　电池 ECM　｜　超级电容　｜　变换器与理想组件"]
+  L1["<b>调度与守恒层</b><br/>时钟与执行器 clock.py · runner.py　｜　系统装配 system.py · hybrid_topology.py<br/>母线 · KPI · 契约 balance.py · kpis.py · contracts.py · protocols.py"]
+  L5 --> L4 --> L3 --> L2 --> L1
+```
+
+> 箭头表示上层依赖下层；同层模块并列，实际依赖以下表与 4.3 节为准。
+
+| 编号 | 子系统 | 职责 | 关键文件 |
+| --- | --- | --- | --- |
+| S01 | 契约与守恒基座 | 端口功率符号、交付结果、饱和原因；DC 母线结算与闭合断言 | `contracts.py`、`balance.py` |
+| S02 | 时钟与调度 | 固定步长 `Tick`；单存储逐步执行器与全局 KPI 闭合 | `clock.py`、`runner.py`、`kpis.py` |
+| S03 | PEM 源与氢罐 | 分段线性氢耗查表；启动/运行/缺氢状态机；爬坡与燃料约束；氢库存与 LHV 化学能 | `pem_source.py`、`hydrogen_tank.py` |
+| S04 | 电池 ECM | 二阶 RC 精确离散；功率反解电流；电流/电压/SOC 三重限幅；库仑积分 | `battery_ecm.py` |
+| S05 | 超级电容 | 恒流离散、ESR 损耗、自放电、电压限；单步能量守恒断言 | `supercapacitor.py` |
+| S06 | 变换器与理想组件 | 固定效率单向/双向换算；理想源/储/荷基准模型 | `converters.py`、`components.py` |
+| S07 | 单存储 EMS 与预测 | 规则、源状态感知、一步预测、备用约束、短时域预测；5 类预测器 | `control.py`、`forecasting.py` |
+| S08 | 多存储 EMS | 三时间尺度规则状态机；离散等效成本枚举；封闭 `controller_type` 注册表 | `hybrid_control.py`、`equivalent_cost_ems.py`、`ems_registry.py` |
+| S09 | 单存储场景编排 | 场景 JSON 装配为 `HybridSystem + SimulationRunner`；结果记录与 KPI 投影 | `scenarios.py`、`profiles.py`、`replay.py` |
+| S10 | 多存储实验编排 | 拓扑解析与系统构建；逐步循环；诊断、压力快照、追加写入与哈希 | `experiments.py`、`topology_configuration.py`、`hybrid_topology.py`、`stress.py` |
+| S11 | 批量实验与决策分析 | 参数笛卡尔积、打补丁重跑；约束可行性 + 分组 Pareto 非支配判定；CSV 摘要 | `campaigns.py`、`scientific_campaigns.py`、`decision.py` |
+| S12 | 证据门与报告 | 资源/标定/研究协议/留出/尺寸套件的 fail-closed 审计；敏感性、EMS 对比与标定报告 | `resources.py`、`calibration.py`、`study_protocol.py`、`holdout_*.py`、`sizing_suite.py`、`*_reporting.py` |
+| S13 | 测量与标定辅助 | CSV 质量校验与保守重采样；脉冲表征；R0/RC 辨识；实测电压对照 | `profile_pipeline.py`、`characterization.py`、`identification.py`、`measurements.py` |
+| S14 | HIL 接口 | 会话状态机与看门狗；虚拟端口；环回 UDP 编解码；被动 SocketCAN；物理 CAN 安全门 | `hil.py`、`hil_virtual.py`、`hil_udp.py`、`hil_can.py`、`physical_can_readiness.py` |
+| S15 | Web 工作台 | 静态资源与 `/api/v1/*`；实验/批量的目录、预检、执行、结果目录、对比、草稿、报告、HIL 网关；任务队列与恢复 | `ui_server.py`、`ui_api.py`、`ui_jobs.py`、`ui/**`、`ui/` |
+
+---
+
+## 3. 核心模型及输入输出表
+
+### 3.1 统一契约
+
+```mermaid
+flowchart LR
+  A["EMS.decide(observation)"] -->|"DispatchPlan<br/>source_request_kw ≥ 0<br/>battery_request_kw 正放负充"| B["System.step()"]
+  B --> C["组件.dispatch(request_kw, dt_s)"]
+  C --> D["DispatchResult<br/>requested · delivered · saturation"]
+  D --> E["变换器<br/>端功率 ↔ 母线功率 + 损耗"]
+  E --> F["DCBus.settle(flows)"]
+  F --> G["PowerBalance<br/>net · unmet · curtailed · residual"]
+  D --> H["Saturation<br/>none / power_limit / ramp_limit<br/>energy_empty / energy_full"]
+  G --> I["assert_closed: |residual| ≤ 1e-9 kW"]
+```
+
+- 符号：`+` 向母线注入，`−` 从母线吸收；储能正为放电、负为充电（`contracts.py:34-40`、`control.py:103-106`）。
+- 记账：`unmet = max(0, −net)`，`curtailed = max(0, net)`，`residual = net + unmet − curtailed`（`balance.py:35-42`）。
+
+### 3.2 物理模型
+
+| 模型 | 核心算法 / 状态 | 输入 | 输出 |
+| --- | --- | --- | --- |
+| `IdealSource` | 功率上限 + 可选功率爬坡；无状态 | 请求 kW、dt、`maximum_power_kw`、`ramp_rate` | 交付 kW、饱和原因 |
+| `IdealBattery` | 能量库存 + 母线侧充放效率；功率/能量双限 | 请求 kW（±）、dt、容量 kWh、SOC₀、充放功率上限、效率 | 交付 kW、SOC、饱和原因 |
+| `IdealLoad` | 需求取非负后取负号 | 需求 kW | `PortFlow`（负） |
+| `HydrogenConsumptionMap` | 单调递增点列上的分段线性双向插值 | `(gross_kW, kg/h)` ≥ 2 点 | 氢耗率 ↔ 毛功率 |
+| `HydrogenTank` | 库存扣减；每步可取 `min(mass, max_flow·dt/3600)` | 容量、初值、最大流量、LHV | 剩余 kg、填充率、实际抽取量 |
+| `PEMFuelCell` | 状态机 `OFF→STARTING→RUNNING/FUEL_STARVED`；净功率限幅与爬坡；燃料不足时按可用流量降毛功率；按毛功率查氢耗 | 请求净功率、dt、最小/最大毛功率、辅功、启动时间、爬坡、氢耗表、可选氢罐 | 净功率、毛功率、辅功、氢耗 kg、化学能 kWh、状态与事件、是否偏离偏好带 |
+| `PiecewiseLinearOCV` | SOC ∈ [0,1] 分段线性 | `(soc, V)` 点列 | OCV |
+| `SecondOrderECM` | 零阶保持精确离散：`a_i=exp(−dt/(R_iC_i))`；`V_rc,i' = a_iV_rc,i + R_i(1−a_i)I`；`V_t = OCV − R0I − V_rc1 − V_rc2` | 电流、OCV、dt、`R0,R1,C1,R2,C2` | 端电压、端功率、欧姆与两极化压降 |
+| `ECMBattery` | 由电流/电压/SOC 能量/抛物线顶点收紧电流界；80 次二分反解目标功率；库仑积分 | 目标端功率（±）、dt、容量 Ah、SOC₀、充放电流上限、电压上下限、库仑效率、OCV、RC | 端功率、SOC、电流、端电压、饱和原因 |
+| `Supercapacitor` | 先自放电（指数、下限钳位），再恒流离散 `V'=V−I·dt/C`；`P=(V_avg·I−ESR·I²)/1000` | 目标端功率（±）、dt、C、V₀/Vmin/Vmax、ESR、电流上限、可选漏阻 | 端功率、电流、SOC（按 V²）、ESR/自放电损耗；断言单步能量守恒 |
+| `FixedEfficiencyConverter` | `P_out=P_in·η`；`loss=P_in−P_out`；可选输入上限 | 请求输入或输出功率 | `ConversionResult` |
+| `BidirectionalFixedEfficiencyConverter` | 放电：`bus=storage·η_dis`；充电：`bus=−storage/η_chg`；可选母线侧上下限 | 母线请求、端请求或实际端交付 | 方向、母线/端功率、损耗、饱和 |
+| `DCBus` | 端口流求和并显式记缺额/弃电 | `PortFlow` 序列 | `PowerBalance` |
+
+### 3.3 控制与预测
+
+| 实现 | 决策逻辑 | 适用路径 |
+| --- | --- | --- |
+| `RuleBasedEMS` | 负荷超源上限 → 源满发、电池补缺；否则 SOC 低于目标 → 源多发、余电充电池；否则源跟负荷。每条决策带 `DecisionTrace` | 单存储 |
+| `SourceStateAwareEMS` | 缺氢 → 源 0、电池供；源 `off/starting` → 源按上限、电池补缺；否则退回规则基线 | 单存储 |
+| `OneStepPredictiveEMS` | 源未运行或启动中时，按“下一拍源期望功率”预留电池支撑 | 单存储 |
+| `ReserveAwarePredictiveEMS` | 在一步预测上增加硬约束：`SOC ≤ minimum_reserve_soc` 时禁止放电并记录原因 | 单存储 |
+| `ShortHorizonPredictiveEMS` | 用未来窗口峰值（保守策略取上界）与源可用功率的缺口，主动请求源与充电；预测不可用则回退 | 单存储，需 `forecast` |
+| `ThreeTimescaleRuleBasedEMS` | 维护 `PREPARATION/NORMAL/DEGRADED`；源请求按爬坡逼近“授权负载 + 回充需求”；先 `transient_buffer` 后 `energy_buffer` 分摊缺额（SOC 不高于最小阈值则不出力）；输出授权负载（预备 0 / 正常全量 / 降级截到限值） | 多存储 |
+| `DiscreteEquivalentCostEMS` | 在源功率可行区间取若干候选，先按成本序分配存储，再最小化单步代理成本（源 + 存储 + 未满足 + 弃电 − 备用恢复 + 请求变化）；可选用预测窗口校验与字典序服务优先 | 多存储 |
+| 预测器 | `PerfectProfile`（真实未来）、`Persistence`（当前值）、`PerturbedProfile`（偏置 + 种子噪声）、`DegradedProfile`（延迟/丢步/不确定带）、`Unavailable` | 单存储场景由 `SimulationRunner` 注入；多存储由 `run_hybrid_experiment` 按 `ems_forecast` 生成 |
+
+---
+
+## 4. 模块调用关系图
+
+### 4.1 命令行调用链
+
+```mermaid
+flowchart LR
+  CLI["h2sim CLI<br/>cli.py:85"] --> R1["run / campaign"]
+  CLI --> R2["hybrid-experiment / hybrid-campaign"]
+  CLI --> R3["*-readiness / *-report"]
+  R1 --> S1["load_scenario → run_scenario<br/>scenarios.py:79,238"]
+  R1 --> PC["run_parameter_campaign<br/>campaigns.py:49"]
+  PC -->|"deepcopy + 路径打补丁"| S1
+  R2 --> HE["load_hybrid_experiment → run_hybrid_experiment<br/>experiments.py:128,195"]
+  R2 --> HC["run_hybrid_design_campaign<br/>scientific_campaigns.py:139"]
+  HC -->|"临时 configs/ 副本 + 打补丁"| HE
+  S1 --> K1["SimulationRunner → HybridSystem<br/>单存储内核"]
+  HE --> K2["MultiStorageHybridSystem<br/>多存储内核"]
+  PC --> DEC["analyze_campaign_decisions<br/>decision.py:20"]
+  HC --> DEC
+  R3 --> GATES["resources / calibration / study_protocol<br/>holdout / sizing / *_reporting"]
+```
+
+- 单存储批量（`configs/campaigns/` 中 11 个 `base_scenario` 配置）：`run_parameter_campaign()` 复制基座场景、按点路径改值、逐个 `run_scenario()`，再调用 Pareto 分析（`campaigns.py:49-100`）。
+- 多存储批量（24 个 `base_experiment` 配置，也是 UI Campaigns 唯一索引的类型）：`run_hybrid_design_campaign()` 把 `configs/` 复制到临时目录、给基座实验输入打补丁、逐个 `run_hybrid_experiment()`（`scientific_campaigns.py:139-268`）。
+
+### 4.2 Web 调用链
+
+```mermaid
+flowchart LR
+  V["浏览器视图<br/>ui/modules/views/*"] --> R["APIRouter<br/>ui/api/router.py /api/v1/*"]
+  R --> L["LocalExperimentService<br/>ui_api.py"]
+  L -->|"目录 · 预检 · 对比"| A["UIApplicationService<br/>ui/application/services.py"]
+  A --> P["ports/protocols.py → adapters/*"]
+  P --> E["experiments.py / scientific_campaigns.py"]
+  L -->|"草稿 · 结果目录 · 报告"| F[("tmp/drafts<br/>tmp/results")]
+  L --> J["CampaignJobManager<br/>ui_jobs.py"]
+  J --> E
+  E --> K["MultiStorageHybridSystem"]
+  L --> G["HilSessionGateway<br/>ui/domain/hil_gateway.py"]
+  J --> F2[("tmp/ui-jobs/<job_id><br/>events.jsonl · result.json")]
+  G -.-> HIL["hil.py 状态机<br/>物理 CAN 默认 HOLD_FAIL_CLOSED"]
+```
+
+| 路由（节选） | 服务方法 | 行为 |
+| --- | --- | --- |
+| `GET /api/v1/experiments`、`/campaigns` | `catalog()`、`campaign_catalog()` | 读取配置目录、预检并分页；批量目录只收 `base_experiment` 配置（`ui/adapters/simulation.py:118-119`） |
+| `POST /api/v1/experiments/{id}/run` | `execute()` | 同步运行 `run_hybrid_experiment()`，写 `tmp/results/{id}_result.json` |
+| `POST /api/v1/drafts`、`/drafts/{id}/run`、`/drafts/{id}/jobs` | `create_draft()`、`execute_draft()`、`start_draft_job()` | 生成草稿文件；同步执行或提交后台作业 |
+| `POST /api/v1/campaigns/{id}/jobs`、`GET /api/v1/jobs/{job_id}` | `start_campaign_job()`、`campaign_job()` | 提交批量任务并查询进度 |
+| `GET /api/v1/results` | `result_catalog()` | 只读索引已有结果、草稿与完成任务，不触发重算 |
+| `POST /api/v1/comparisons` | `compare_experiments()` | 2–5 个实验结果的对比表与 CSV |
+| `GET/POST /api/v1/hil/*` | `hil_*()` | HIL 状态、配置、preflight、装配虚拟台架、心跳、安全停机；物理 CAN 控制受 G1 门约束 |
+
+### 4.3 内核依赖
+
+```mermaid
+flowchart LR
+  ORCH["编排层<br/>scenarios · experiments<br/>campaigns · scientific_campaigns"] --> SCHED["调度层<br/>runner · system · hybrid_topology"]
+  ORCH --> DEC["decision.py"]
+  ORCH --> STR["stress.py"]
+  SCHED --> MODELS["模型层<br/>pem_source · battery_ecm · supercapacitor<br/>converters · components"]
+  SCHED --> CTRL["控制层<br/>control · hybrid_control · equivalent_cost_ems"]
+  SCHED --> BAL["balance.py · kpis.py"]
+  SCHED --> CLK["clock.py"]
+  MODELS --> CON["contracts.py"]
+  CTRL --> CON
+  BAL --> CON
+  ORCH --> CFG["configuration.py · topology_configuration.py<br/>profiles.py · forecasting.py"]
+```
+
+---
+
+## 5. 仿真计算流程图
+
+### 5.1 单存储路径（`SimulationRunner.step → HybridSystem.step_with_ems`）
+
+```mermaid
+flowchart TD
+  A["SimulationRunner.step(load_kw)"] --> B["clock.tick() → Tick(start, end, dt)"]
+  B --> C["step_with_ems()<br/>负载反推母线需求；源可用 = 源上限 × 源变换效率"]
+  C --> D["组装 EMSObservation<br/>负载 · 源上限/状态 · 电池 SOC 与充放上限 · 预测序列"]
+  D --> E["ems.decide() → DispatchPlan"]
+  E --> F["source.dispatch() → 净功率与物理步附加量"]
+  F --> G["源/荷变换器换算<br/>按源母线输出与负载母线需求之差裁剪电池母线请求"]
+  G --> H["折算端请求 → battery.dispatch()<br/>实际端功率 → 反算母线功率与变换器损耗"]
+  H --> I["load.demand() → DCBus.settle()<br/>unmet / curtailed / residual ≈ 0"]
+  I --> J["EnergyKPIs.accumulate()<br/>整段结束后 assert_closed()"]
+```
+
+### 5.2 多存储路径（`run_hybrid_experiment` 循环体）
+
+```mermaid
+flowchart TD
+  A["第 i 步<br/>time_s = i·dt；load = profile.power_at(time_s)"] --> B["按 ems_forecast 生成预测元组<br/>perfect / scaled / delayed / dropout → forecast 与 quality"]
+  B --> C["step_with_ems() → observe_for_ems()<br/>源最大/期望/当前母线功率；各支路 SOC 与充放母线能力"]
+  C --> D["ems.decide() → MultiStorageDispatchPlan<br/>源请求 + 支路母线请求 + 授权负载 + 运行模式"]
+  D --> E["source.dispatch() → 源母线功率<br/>缺额 = 负载 − 源；盈余 = 源 − 负载"]
+  E --> F{"按 dispatch_priority 遍历存储支路"}
+  F --> G["请求与当前剩余缺额/盈余取小<br/>折算端请求 → storage.dispatch() → 母线功率"]
+  G --> H["扣减剩余缺额/盈余<br/>记录 SOC、饱和原因、支路功率"]
+  H -->|"还有下一支路"| F
+  F -->|"支路处理完"| I["DCBus.settle([源, 各支路, 负载])"]
+  I --> J["累计能量/氢耗/损耗/模式时间<br/>stress.accumulate()；records.append()"]
+```
+
+### 5.3 关键不变量
+
+| 不变量 | 校验位置 | 处理 |
+| --- | --- | --- |
+| 单步母线功率闭合 | `DCBus.settle()` → `PowerBalance.assert_closed(tol=1e-9 kW)` | 失败抛 `AssertionError` |
+| 变换器输入 = 输出 + 损耗 | 单向/双向换算函数末尾 | 失败抛 `AssertionError` |
+| 超级电容单步能量守恒 | `SupercapacitorStep.assert_conservative()` | 失败抛 `AssertionError` |
+| 单存储全局能量闭合 | `SimulationRunner.run()` → `EnergyKPIs.assert_closed(tol=1e-9 kWh)` | 失败抛 `AssertionError` |
+| 步数完整性 | `duration_s / dt_s` 必须为整数（误差 ≤ 1e-12） | 加载/运行前 `ValueError` |
+
+---
+
+## 6. 一个内置案例的完整逆向分析
+
+案例：`configs/experiments/generic_hybrid_experiment_v0.json`（多存储混合实验，60 步，1 s 步长）。产物核对自 `verify-results\h2sim\run_1224\hybrid_experiment_result.json`。
+
+### 6.1 输入与对象装配
+
+```mermaid
+flowchart LR
+  EXP["experiment.json<br/>dt=1 s · duration=60 s · scale=1.0<br/>LHV=33.33 kWh/kg"] --> LHE["load_hybrid_experiment()<br/>input_sha256 ×8<br/>implementation_sha256 ×75"]
+  TOPO["topology<br/>pem_battery_supercapacitor_v0"] --> BUILD["build_hybrid_system_from_definition()"]
+  PEM["PEM 源<br/>1–10 kW 毛 · 0.5 kW 辅<br/>5 s 启动 · 1 kW/s 爬坡"] --> BUILD
+  SC["超级电容支路（priority 0）<br/>100 F · 40 V · ESR 0.02 Ω<br/>双向变换器 0.95 / 4 kW"] --> BUILD
+  BAT["电池支路（priority 1）<br/>100 Ah · SOC 0.8 · R0-R1C1-R2C2"] --> BUILD
+  BUILD --> SYS["MultiStorageHybridSystem<br/>source + branches[2] + IdealLoad"]
+  EMS["three_timescale_rule_based_v0<br/>爬坡 1 kW/s · 暂态阈值 0.2/0.4/0.7<br/>能量阈值 0.2/0.4/0.6 · 降级限 4 kW"] --> RUN["run_hybrid_experiment()"]
+  PRO["负载剖面<br/>0 s:2 kW · 10 s:8 kW<br/>30 s:4 kW · 50 s:7 kW"] --> RUN
+  STR["stress 配置<br/>源/电容/电池代理阈值"] --> RUN
+  SYS --> RUN
+  LHE --> RUN
+```
+
+**初始状态**：PEM `OFF`、净功率 0；电容 `V=40 V → SOC=(40²−20²)/(50²−20²)=0.5714`；电池 `SOC=0.8`、极化电压 0、OCV 51.2 V；EMS `PREPARATION`、上一拍源请求 0。
+
+### 6.2 执行时序
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant DRV as run_hybrid_experiment 循环
+  participant SYS as MultiStorageHybridSystem
+  participant EMS as ThreeTimescaleRuleBasedEMS
+  participant SRC as PEMFuelCell
+  participant SC as Supercapacitor 支路
+  participant BAT as ECMBattery 支路
+  participant BUS as DCBus
+
+  DRV->>SYS: step_with_ems(ems, load_kw, time_s, dt, forecast, age_s, quality)
+  SYS->>EMS: observe_for_ems() → decide()
+  EMS->>EMS: 模式迁移 + 源请求爬坡 + 支路请求（暂态优先）
+  EMS-->>SYS: 源请求、支路请求、授权负载
+  SYS->>SRC: dispatch(源请求 × 变换器换算, dt)
+  SRC-->>SYS: 净功率（启动期为 0，运行后按 1 kW/s 上升）
+  SYS->>SC: 剩余缺额裁剪 → 端请求 ÷0.95 → dispatch()
+  SC-->>SYS: 端功率、母线功率（×0.95）、SOC
+  SYS->>BAT: 剩余缺额裁剪 → dispatch()
+  BAT-->>SYS: 端功率、SOC
+  SYS->>BUS: settle([源, 电容, 电池, 负载])
+  BUS-->>DRV: 功率平衡；累计 KPI、压力代理、写 records
+```
+
+**逐拍规则要点**：
+- 模式：`ready = 源 running 且各支路 SOC ≥ 就绪阈值(0.4)`；`PREPARATION→NORMAL` 需 `ready`；`NORMAL→DEGRADED` 需源停或任一 SOC ≤ 最小阈值(0.2)。授权负载分别为 0 / 全量 / `min(负载, 4 kW)`（`hybrid_control.py:156-170`）。
+- 源请求：`min(授权负载 + 未达目标 SOC 支路的充电上限之和, 9.5 kW)`；源未运行则至少 1 kW 以触发启动；再按 `±1 kW/s` 限幅。源期望功率来自 `preview_maximum_net_power_kw(dt)`（`hybrid_control.py:171-186`、`pem_source.py:138-161`）。
+- 支路执行：按拓扑优先级逐个与剩余缺额/盈余取小；前序支路覆盖后，后序支路只能在剩余部分内出力（`hybrid_topology.py:125-145`）。
+
+### 6.3 运行结果
+
+| 指标 | 数值 | 说明 |
+| --- | --- | --- |
+| 需求 / 实际供电 | 0.091667 / 0.088889 kWh | 前 5 s 授权为 0，之后 55 s 满额供电（`normal_*` 均 0.088889） |
+| 未授权 / 总未供电 | 0.0027778 / 0.0027778 kWh | 5 s × 2 kW 被授权拦截，非母线缺额 |
+| 母线缺额 `unmet` | 0.0 kWh | 全 60 步无缺电 |
+| 弃电 `curtailed` | 0.0020833 kWh | 7.5 kW·s，分布于 5 步 |
+| 氢耗 | 0.0050456 kg | 按毛功率分段线性查表积分（本拓扑未挂氢罐） |
+| 源交付 / 变换损耗 | 0.095556 / 0.0004287 kWh | 损耗全部来自电容 0.95 变换器 |
+| 等效效率 | 源净效率 0.5682；混合供电效率 0.9107 | 分别按 LHV 与电气输入折算 |
+| 运行模式时长 | preparation 5 s / normal 55 s / degraded 0 s | 进入正常模式时刻 5 s |
+| 电容支路 | 充 0.006201 / 放 0.002047 kWh；末态 SOC 0.7086 | 吞吐 0.008248 kWh |
+| 电池支路 | 充 0 / 放 ≈0 kWh；末态 SOC 0.8 | 全程未实际出力 |
+
+| 步 / 时刻 | 负载 | 模式 | 授权 | 源请求 → 母线功率 | 电容请求 → 母线（SOC） | 电池请求 → 母线 | 供电 | 弃电 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 / 0 s | 2 kW | preparation | 0 | 1.0 → 0（启动第 1 s） | 0 → 0（0.5714） | 0 → 0 | 0 | 0 |
+| 4 / 4 s | 2 kW | preparation | 0 | 4.0 → 0（启动满 5 s） | 0 → 0（0.5714） | 0 → 0 | 0 | 0 |
+| 5 / 5 s | 2 kW | normal | 2 | 5.0 → 1.0 | 1.0 → 1.0（0.5613） | 1.0 → ≈0 | 2 | 0 |
+| 10 / 10 s | 8 kW | normal | 8 | 7.0 → 6.0 | 2.0 → 2.0（0.5936） | 2.0 → ≈0 | 8 | 0 |
+| 23 / 23 s | 8 kW | normal | 8 | 8.5 → 8.5 | 0 → 0（0.7126） | 0 → 0 | 8 | 0.5 |
+| 30 / 30 s | 4 kW | normal | 4 | 7.0 → 7.0 | 0 → 0（0.7126） | 0 → 0 | 4 | 3.0 |
+| 59 / 59 s | 7 kW | normal | 7 | 7.0 → 7.0 | 0 → 0（0.7086） | 0 → 0 | 7 | 0 |
+
+**机理要点**：
+1. 前 5 s 为 PEM 启动期：源在 `STARTING` 输出 0，EMS 处于 `PREPARATION`、授权负载 0，因此表现为“未授权”而非“缺电”；启动请求 1 kW 由规则显式发出。
+2. 电容优先：EMS 对两个支路分别给出 `min(remaining, 放电上限)` 的请求，但执行时先由电容覆盖全部缺额，电池请求被裁剪为 0；记录中 `requested_bus_power_kW` 与 `bus_power_kW` 必须区分读取。
+3. 弃电来自爬坡跟踪：负荷 8→4 kW 时源只能按 1 kW/s 下降，t=30/31/32 s 弃电 3/2/1 kW；t=23 s 与 t=55 s 因源功率高于负荷再弃 0.5 kW 与 1.0 kW。
+
+### 6.4 结果处理与三条路径
+
+```mermaid
+flowchart LR
+  A["CLI<br/>h2sim hybrid-experiment --output out.json"] --> W1["write_hybrid_experiment_result()<br/>仅追加 + 规范化 JSON SHA-256"]
+  W1 --> O1[("out.json<br/>12 字段 · result_content_sha256")]
+  B["Web 实验直达<br/>POST /experiments/{id}/run"] --> O2[("tmp/results/{id}_result.json")]
+  C["Web 草稿 / 作业<br/>POST /drafts/{id}/run 或 /jobs"] --> O3[("tmp/drafts/{id}/result.json<br/>tmp/ui-jobs/{job_id}/result.json")]
+  D["Web 结果中心<br/>GET /api/v1/results"] --> O4["只读目录<br/>组合已有结果文件，不重算"]
+  O2 --> O4
+  O3 --> O4
+```
+
+结果文档固定包含：`schema_version`、`experiment_id`、`model_version`、`status`、`evidence{level, prohibited_claims}`、`provenance{input_sha256, implementation_sha256}`、`run`、`kpis`、`diagnostics`、`stress`、`records`；写入后追加 `result_content_sha256`（`experiments.py:321-349`）。三条执行路径最终都调用同一个 `run_hybrid_experiment()`，差异只在配置来源、同步/后台上下文与落盘位置。
+
+### 6.5 同源码路径的对照算例
+
+| 算例 | 内核 / 入口 | 配置要点 | 核对结果 |
+| --- | --- | --- | --- |
+| `generic_hybrid_constant_load_v0`（冻结规范算例） | 单存储；`h2sim run` | 理想源 5 kW（爬坡 1 kW/s）+ ECM 电池 + 恒定 6 kW；`rule_based`；600 步；变换器 0.95/0.96/0.94 | 复现通过；末态 SOC 0.7423，源毛电量 0.8306 kWh，供电 0.9975 kWh，缺额 0.002639 kWh，全局能量残差 ≈ −1.6e-17 kWh；600 步均为 `source_limit_storage_support` |
+| `generic_ems_comparison_v0`（9-run 批量） | 单存储；`h2sim campaign` | 基座 `generic_pem_ems_study_v0`（1800 s）；负载 {4,6,8} kW × EMS {rule_based, source_state_aware, one_step_predictive}；约束 `unmet ≤ 0.025`；目标最小化未供电、氢耗、电池放电 | 9 runs 全部可行、全部处于分组 Pareto 前沿（每组 3 个非支配解） |
+</script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+(async function(){
+  const raw = document.getElementById("markdown-source").textContent.replace(/^\n/, "");
+  const content = document.getElementById("content");
+  if (typeof marked === "undefined" || typeof mermaid === "undefined") {
+    content.innerHTML = "<p style='color:#c62828'>无法从 CDN 加载 marked 或 mermaid，请联网后刷新，或直接阅读同目录 Markdown 文件。</p>";
+    return;
+  }
+  content.innerHTML = marked.parse(raw, {gfm:true, breaks:false});
+  // TOC
+  const toc = document.getElementById("toc");
+  const heads = content.querySelectorAll("h1,h2,h3");
+  const used = new Map();
+  heads.forEach((h, i) => {
+    const base = "sec-" + i;
+    h.id = base;
+    const a = document.createElement("a");
+    a.href = "#" + base;
+    a.textContent = h.textContent;
+    a.className = h.tagName === "H1" ? "lv1" : (h.tagName === "H2" ? "lv2" : "lv3");
+    if (h.tagName === "H1") a.style.fontWeight = "700";
+    toc.appendChild(a);
+  });
+  // wrap tables
+  content.querySelectorAll("table").forEach(t => {
+    const w = document.createElement("div"); w.className = "table-wrap";
+    t.parentNode.insertBefore(w, t); w.appendChild(t);
+  });
+  // mermaid blocks
+  const codes = Array.from(content.querySelectorAll("pre > code.language-mermaid"));
+  const nodes = [];
+  codes.forEach(code => {
+    const pre = code.parentElement;
+    const div = document.createElement("div");
+    div.className = "mermaid";
+    div.textContent = code.textContent;
+    pre.parentNode.replaceChild(div, pre);
+    nodes.push(div);
+  });
+  mermaid.initialize({
+    startOnLoad:false,
+    theme:"default",
+    securityLevel:"loose",
+    fontFamily:"'Noto Sans SC','Microsoft YaHei',sans-serif",
+    flowchart:{htmlLabels:true, curve:"basis", useMaxWidth:true, wrappingWidth:320},
+    sequence:{useMaxWidth:true, showSequenceNumbers:true}
+  });
+  let failed = 0;
+  for (const node of nodes) {
+    try { await mermaid.run({nodes:[node], suppressErrors:false}); }
+    catch (err) {
+      failed += 1;
+      node.classList.add("mermaid-error");
+      node.setAttribute("data-mermaid-error", String(err && err.message || err));
+      console.error("Mermaid error:", err);
+    }
+  }
+  document.documentElement.setAttribute("data-mermaid-total", String(nodes.length));
+  document.documentElement.setAttribute("data-mermaid-failed", String(failed));
+  document.title = document.title + (failed ? "（" + failed + " 张图渲染失败）" : "");
+})();
+</script>
+</body>
+</html>
